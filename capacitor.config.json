@@ -1,0 +1,6 @@
+{
+  "appId": "com.motoxjas187.extremacraft",
+  "appName": "Extrema Craft",
+  "webDir": "www",
+  "android": { "backgroundColor": "#000000" }
+}
