@@ -731,12 +731,17 @@ function updatePlayer(dt){
  const ladder=touching(P.x,P.y,P.z,'climb');
  if(P.fly)P.vy=(up?9:0)-(down?9:0);
  else if(ladder){const fwd=view==='fps'&&(keys.KeyW||joy.y<-.5);P.vy=up||fwd?3.6:down?-3.6:0;P.fallY=P.y}
- else if(water||lava){P.vy+=(up?14:-7)*dt;P.vy=Math.max(-3.5,Math.min(3.8,P.vy));P.fallY=P.y}
+ else if((water||lava)&&!(P.exitT>0)){P.vy+=(up?14:-7)*dt;P.vy=Math.max(-3.5,Math.min(3.8,P.vy));P.fallY=P.y}
+ else if(P.exitT>0){P.vy-=26*dt;P.fallY=P.y}
  else{P.vy=Math.max(-42,P.vy-26*dt);if(up&&P.ground)P.vy=8.4}
  wasGround=P.ground;P.ground=false;
  const steps=Math.max(1,Math.ceil(Math.max(Math.abs(P.vx),Math.abs(P.vy),Math.abs(P.vz))*dt/.3));let blocked=false;
  for(let s=0;s<steps;s++){const h=dt/steps;if(moveBody(P,P.vx*h,P.vy*h,P.vz*h,.3,1.79))blocked=true}
- if(blocked&&wasGround&&!P.fly&&(Math.abs(P.vx)>.1||Math.abs(wx)>.1)&&!boxHits(P.x+Math.sign(wx)*.4,P.y+1.05,P.z,.3,1.79))P.vy=8.2;
+ P.exitT=Math.max(0,(P.exitT||0)-dt);
+ {const fx=Math.floor(P.x),fz=Math.floor(P.z),wade=water||lava||getB(fx,Math.floor(P.y),fz)===ID.water||getB(fx,Math.floor(P.y-.3),fz)===ID.water,ml=Math.hypot(wx,wz);
+  if(blocked&&(wasGround||wade)&&!P.fly&&ml>.1){const ux=wx/ml*.45,uz=wz/ml*.45;
+   if(wade){let out=false;for(const lift of[1.05,1.6])if(!boxHits(P.x+ux,P.y+lift,P.z+uz,.3,1.79)){P.vy=lift>1.1?10:8.6;P.exitT=.45;out=true;break}if(!out&&!(P.exitT>0))P.vy=Math.max(P.vy,3.8)}
+   else if(!boxHits(P.x+ux,P.y+1.05,P.z+uz,.3,1.79))P.vy=8.2}}
  noFallT=Math.max(0,noFallT-dt);tickPad(dt);if(P.ground){const f=P.fallY-P.y;if(f>3.6&&!water&&noFallT<=0)hurt(Math.floor(f-3),'fell');P.fallY=P.y}else if(P.vy>0||P.y>P.fallY)P.fallY=Math.max(P.fallY,P.y);
  if(lava)hurt(6*dt,'lava');
  if(touching(P.x,P.y-.05,P.z,'hurt')){dmgCD-=dt;if(dmgCD<=0){hurt(1,'cactus');dmgCD=.8}}
